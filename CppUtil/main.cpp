@@ -1,106 +1,36 @@
 #include <iostream>
-#include "Libraries/clsUtil.h"
 #include "Libraries/clsDate.h"
-#include "Libraries/clsString.h"
+#include "Libraries/clsInputValidate.h"
 int main()  
 
 {
-    clsUtil::Srand();
-    cout << clsUtil::RandomNumber(1, 10) << endl;
-    cout << clsUtil::GetRandomCharacter(clsUtil::CapitalLetter) << endl;
-    cout << clsUtil::GenerateWord(clsUtil::MixChars, 8) << endl;
-    cout << clsUtil::GenerateKey(clsUtil::MixChars) << endl;
-    clsUtil::GenerateKeys(10, clsUtil::MixChars);
 
-    cout << "\n";
-
-    //Swap Int
-    int x = 10, y = 20;
-    cout << x << " " << y << endl;
-    clsUtil::Swap(x, y);
-    cout << x << " " << y << endl << endl;
-
-    //Swap double
-    double a = 10.5, b = 20.5;
-    cout << a << " " << b << endl;
-    clsUtil::Swap(a, b);
-    cout << a << " " << b << endl << endl;
-
-    //Swap String
-    string s1 = "Ali", s2 = "Ahmed";
-    cout << s1 << " " << s2 << endl;
-    clsUtil::Swap(s1, s2);
-    cout << s1 << " " << s2 << endl << endl;
-
-    //Swap Dates
-    clsDate d1(1, 10, 2022), d2(1, 1, 2022);
-    cout << d1.DateToString() << " " << d2.DateToString() << endl;
-    clsUtil::Swap(d1, d2);
-    cout << d1.DateToString() << " " << d2.DateToString() << endl;
-
-    //Shuffl Array
-
-    //int array
-    int Arr1[5] = { 1,2,3,4,5 };
-    clsUtil::ShuffleArray(Arr1, 5);
-    cout << "\nArray after shuffle:\n";
-    for (int i = 0; i < 5; i++)
-    {
-        cout << Arr1[i] << endl;
-    }
-
-    //string array
-    string Arr2[5] = { "Ali","Fadi","Ahmed","Qasem","Khalid" };
-    clsUtil::ShuffleArray(Arr2, 5);
-    cout << "\nArray after shuffle:\n";
-    for (int i = 0; i < 5; i++)
-    {
-        cout << Arr2[i] << endl;
-    }
-
-    int Arr3[5];
-    clsUtil::FillArrayWithRandomNumbers(Arr3, 5, 20, 50);
-    cout << "\nArray after fill:\n";
-    for (int i = 0; i < 5; i++)
-    {
-        cout << Arr3[i] << endl;
-    }
+    cout <<clsInputValidate::IsNumberBetween(5, 1, 10) << endl;
+    cout<< clsInputValidate::IsNumberBetween(5.5, 1.0, 10.0) << endl;
 
 
-    string Arr4[5];
-    clsUtil::FillArrayWithRandomWords(Arr4, 5, clsUtil::MixChars, 8);
-    cout << "\nArray after fill:\n";
-    for (int i = 0; i < 5; i++)
-    {
-        cout << Arr4[i] << endl;
-    }
+    cout<< clsInputValidate::IsDateBetween(clsDate(15, 5, 2023), clsDate(1, 1, 2023), clsDate(31, 12, 2023)) << endl;
+
+    cout<< clsInputValidate::IsDateBetween(clsDate(15, 5, 2024), clsDate(2, 15, 2024), clsDate(31, 12, 2024)) << endl;
+
+    cout<< "Please Enter a number:\n";
+    int Number= clsInputValidate::ReadIntNumber("Enter a number between 1 and 10: ", "Invalid number, please try again.", 1, 10);
+    cout<< "You entered: " << Number << endl;
+
+    cout<<"Please Enter a number between 1 and 10:\n";
+    int NumberBetween= clsInputValidate::ReadIntNumberBetween("Enter a number between 1 and 10: ", "Invalid number, please try again.", 1, 10);
+    cout<< "You entered: " << NumberBetween << endl;
 
 
-    string Arr5[5];
-    clsUtil::FillArrayWithRandomKeys(Arr5, 5, clsUtil::MixChars);
-    cout << "\nArray after filling keys:\n";
-    for (int i = 0; i < 5; i++)
-    {
-        cout << Arr5[i] << endl;
-    }
+    cout<< "Please Enter a double number:\n";
+    double DoubleNumber= clsInputValidate::ReadDoubleNumber("Enter a double number between 1.0 and 10.0: ", "Invalid number, please try again.", 1.0, 10.0);
+    cout<< "You entered: " << DoubleNumber << endl;
 
-    cout << "\nText1 " << clsUtil::Tabs(5) << "Text2\n";
+    cout<<"Please Enter a double number between 1.0 and 10.0:\n";
+    double DoubleNumberBetween= clsInputValidate::ReadDoubleNumberBetween("Enter a double number between 1.0 and 10.0: ", "Invalid number, please try again.", 1.0, 10.0);
+    cout<< "You entered: " << DoubleNumberBetween << endl;
 
-    const short EncryptionKey = 2; //this is the key.
 
-    string TextAfterEncryption, TextAfterDecryption;
-    string Text = "Mohammed Abu-Hadhoud";
-    TextAfterEncryption = clsUtil::EncryptText(Text, EncryptionKey);
-    TextAfterDecryption = clsUtil::DecryptText(TextAfterEncryption, EncryptionKey);
-
-    cout << "\nText Before Encryption : ";
-    cout << Text << endl;
-    cout << "Text After Encryption  : ";
-    cout << TextAfterEncryption << endl;
-    cout << "Text After Decryption  : ";
-    cout << TextAfterDecryption << endl;
-
-    // system("pause>0");
-
-    return 0;
+    cout<<clsInputValidate::IsValidDate(clsDate(222,2,2023)) << endl;
+  
 }
