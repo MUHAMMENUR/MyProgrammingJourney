@@ -532,7 +532,7 @@ int main()
     cout << "Number of words: " << String1.CountWords("Fadi ahmed rateb omer") << endl;
 
     cout << "Number of words: " <<
-        clsString::CountWords("Mohammed Saqer Abu-Hadhoud") << endl;
+        clsString::CountWords(" Muhammed Nur sanda ") << endl;
 
     //----------------
     clsString String3("hi how are you?");
@@ -577,7 +577,7 @@ int main()
     //----------------
 
     cout << "Capital Letters count : "
-        << clsString::CountLetters("Mohammed Abu-Hadhoud",clsString::CapitalLetters) 
+        << clsString::CountLetters(" Muhammed Nur sanda ",clsString::CapitalLetters) 
         << endl<<endl;
 
     //----------------
@@ -626,22 +626,22 @@ int main()
     //----------------
 
     //Tirms
-    String3.Value=  "    Mohammed Abu-Hahdoud     ";
+    String3.Value=  "    Muhammed Nur sanda    ";
     cout << "\nString     = " << String3.Value;
     
-    String3.Value = "    Mohammed Abu-Hahdoud     ";
+    String3.Value = "     Muhammed Nur sanda     ";
     String3.TrimLeft();
     cout << "\n\nTrim Left  = " << String3.Value;
 
     //----------------
 
-    String3.Value = "    Mohammed Abu-Hahdoud     ";
+    String3.Value = "     Muhammed Nur sanda      ";
     String3.TrimRight();
     cout << "\nTrim Right = " << String3.Value;
 
     //----------------
 
-    String3.Value = "    Mohammed Abu-Hahdoud     ";
+    String3.Value = "     Muhammed Nur sanda      ";
     String3.Trim();
     cout << "\nTrim       = " << String3.Value;
 
@@ -661,7 +661,7 @@ int main()
 
     //----------------
 
-    String3.Value = "Mohammed Saqer Abu-Hahdoud";
+    String3.Value = " Muhammed Nur sanda ";
     cout << "\n\nString     = " << String3.Value;
 
     String3.ReverseWordsInString();
@@ -670,7 +670,7 @@ int main()
     
     //---------------
 
-    String3.Value = "Mohammed Saqer Abu-Hahdoud";
+    String3.Value = " Muhammed Nur sanda ";
     cout << "\nReplace : " << String3.ReplaceWord("Mohammed", "Sari")
         << endl;
     

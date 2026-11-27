@@ -362,3 +362,11 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+*.o
+*.out
+*.a
+*.so
+*.dll
+tempCodeRunnerFile.*
+desktop.ini
+**/0
