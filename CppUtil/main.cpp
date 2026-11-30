@@ -1,36 +1,33 @@
 #include <iostream>
-#include "Libraries/clsDate.h"
-#include "Libraries/clsInputValidate.h"
-int main()  
+#include "clsBankClient.h"
 
+int main()
 {
+    clsBankClient Client1 = clsBankClient::Find("A101");
+    if (!Client1.IsEmpty())
+    {
+        cout << "\nClient Found :-)\n";
+    }
+    else
+    {
+        cout << "\nClient Was not Found :-(\n";
+    }
 
-    cout <<clsInputValidate::IsNumberBetween(5, 1, 10) << endl;
-    cout<< clsInputValidate::IsNumberBetween(5.5, 1.0, 10.0) << endl;
+    Client1.Print();
 
+    clsBankClient Client2 = clsBankClient::Find("A101", "1234");
+    if (!Client2.IsEmpty())
+    {
+        cout << "\nClient Found :-)\n";
+    }
+    else
+    {
+        cout << "\nClient Was not Found :-(\n";
+    }
 
-    cout<< clsInputValidate::IsDateBetween(clsDate(15, 5, 2023), clsDate(1, 1, 2023), clsDate(31, 12, 2023)) << endl;
+    Client2.Print();
 
-    cout<< clsInputValidate::IsDateBetween(clsDate(15, 5, 2024), clsDate(2, 15, 2024), clsDate(31, 12, 2024)) << endl;
+    cout << "\nIs Client Exist? " << clsBankClient::IsClientExist("A101") << endl;
 
-    cout<< "Please Enter a number:\n";
-    int Number= clsInputValidate::ReadIntNumber("Enter a number between 1 and 10: ", "Invalid number, please try again.", 1, 10);
-    cout<< "You entered: " << Number << endl;
-
-    cout<<"Please Enter a number between 1 and 10:\n";
-    int NumberBetween= clsInputValidate::ReadIntNumberBetween("Enter a number between 1 and 10: ", "Invalid number, please try again.", 1, 10);
-    cout<< "You entered: " << NumberBetween << endl;
-
-
-    cout<< "Please Enter a double number:\n";
-    double DoubleNumber= clsInputValidate::ReadDoubleNumber("Enter a double number between 1.0 and 10.0: ", "Invalid number, please try again.", 1.0, 10.0);
-    cout<< "You entered: " << DoubleNumber << endl;
-
-    cout<<"Please Enter a double number between 1.0 and 10.0:\n";
-    double DoubleNumberBetween= clsInputValidate::ReadDoubleNumberBetween("Enter a double number between 1.0 and 10.0: ", "Invalid number, please try again.", 1.0, 10.0);
-    cout<< "You entered: " << DoubleNumberBetween << endl;
-
-
-    cout<<clsInputValidate::IsValidDate(clsDate(222,2,2023)) << endl;
-  
+    return 0;
 }
