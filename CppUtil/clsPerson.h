@@ -5,16 +5,13 @@ using namespace std;
 
 class clsPerson
 {
-
 private:
-
     string _FirstName;
     string _LastName;
     string _Email;
     string _Phone;
 
 public:
-
     clsPerson(string FirstName, string LastName, string Email, string Phone)
     {
         _FirstName = FirstName;
@@ -28,19 +25,9 @@ public:
         _FirstName = FirstName;
     }
 
-    string GetFirstName()
-    {
-        return _FirstName;
-    }
-
     void SetLastName(string LastName)
     {
         _LastName = LastName;
-    }
-
-    string GetLastName()
-    {
-        return _LastName;
     }
 
     void SetEmail(string Email)
@@ -48,14 +35,29 @@ public:
         _Email = Email;
     }
 
-    string GetEmail()
-    {
-        return _Email;
-    }
-
     void SetPhone(string Phone)
     {
         _Phone = Phone;
+    }
+
+    string GetFirstName()
+    {
+        return _FirstName;
+    }
+
+    string GetLastName()
+    {
+        return _LastName;
+    }
+
+    string FullName()
+    {
+        return _FirstName + " " + _LastName;
+    }
+
+    string GetEmail()
+    {
+        return _Email;
     }
 
     string GetPhone()
@@ -63,10 +65,29 @@ public:
         return _Phone;
     }
 
-    string FullName()
+#ifdef _MSC_VER
+    __declspec(property(get = GetFirstName, put = SetFirstName)) string FirstName;
+    __declspec(property(get = GetLastName, put = SetLastName)) string LastName;
+    __declspec(property(get = GetEmail, put = SetEmail)) string Email;
+    __declspec(property(get = GetPhone, put = SetPhone)) string Phone;
+#else
+    string& FirstName = _FirstName;
+    string& LastName = _LastName;
+    string& Email = _Email;
+    string& Phone = _Phone;
+
+    clsPerson(const clsPerson& other)
+        : _FirstName(other._FirstName), _LastName(other._LastName), _Email(other._Email), _Phone(other._Phone) {}
+
+    clsPerson& operator=(const clsPerson& other)
     {
-        return _FirstName + " " + _LastName;
+        _FirstName = other._FirstName;
+        _LastName = other._LastName;
+        _Email = other._Email;
+        _Phone = other._Phone;
+        return *this;
     }
+#endif
 
     void Print()
     {
@@ -79,5 +100,4 @@ public:
         cout << "\nPhone    : " << _Phone;
         cout << "\n___________________\n";
     }
-
 };

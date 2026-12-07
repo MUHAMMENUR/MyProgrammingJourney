@@ -1,4 +1,3 @@
-#pragma warning(disable : 4996)
 #pragma once
 
 #include <iostream>
@@ -9,6 +8,8 @@
 #include <limits>
 #include "clsString.h"
 #include "clsDate.h"
+
+using namespace std;
 
 class clsInputValidate
 {
@@ -26,14 +27,29 @@ public:
 
     static bool IsDateBetween(clsDate Date, clsDate From, clsDate To)
     {
-        return (clsDate::IsDate1BeforeDate2(From, Date) && clsDate::IsDate1BeforeDate2(Date, To));
+        if ((clsDate::IsDate1AfterDate2(Date, From) || clsDate::IsDate1EqualDate2(Date, From))
+            && (clsDate::IsDate1BeforeDate2(Date, To) || clsDate::IsDate1EqualDate2(Date, To)))
+        {
+            return true;
+        }
+
+        if ((clsDate::IsDate1AfterDate2(Date, To) || clsDate::IsDate1EqualDate2(Date, To))
+            && (clsDate::IsDate1BeforeDate2(Date, From) || clsDate::IsDate1EqualDate2(Date, From)))
+        {
+            return true;
+        }
+
+        return false;
     }
 
     static int ReadIntNumber(string ErrorMessage = "Invalid Number, Enter again\n")
     {
-        int Number;
+        int Number = 0;
         while (!(cin >> Number))
         {
+            if (cin.eof())
+                return 0;
+
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cout << ErrorMessage;
@@ -43,11 +59,11 @@ public:
 
     static int ReadIntNumber(string Message, string ErrorMessage, int From, int To)
     {
-        int Number;
+        int Number = 0;
         do
         {
             cout << Message;
-            cin >> Number;
+            Number = ReadIntNumber(ErrorMessage + "\n");
 
             if (!IsNumberBetween(Number, From, To))
                 cout << ErrorMessage << endl;
@@ -70,25 +86,17 @@ public:
 
     static int ReadIntNumberBetween(string Message, string ErrorMessage, int From, int To)
     {
-        int Number;
-        do
-        {
-            cout << Message;
-            cin >> Number;
-
-            if (!IsNumberBetween(Number, From, To))
-                cout << ErrorMessage << endl;
-
-        } while (!IsNumberBetween(Number, From, To));
-
-        return Number;
+        return ReadIntNumber(Message, ErrorMessage, From, To);
     }
 
     static float ReadFloatNumber(string ErrorMessage = "Invalid Number, Enter again\n")
     {
-        float Number;
+        float Number = 0.0f;
         while (!(cin >> Number))
         {
+            if (cin.eof())
+                return 0.0f;
+
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cout << ErrorMessage;
@@ -98,9 +106,12 @@ public:
 
     static double ReadDoubleNumber(string ErrorMessage = "Invalid Number, Enter again\n")
     {
-        double Number;
+        double Number = 0.0;
         while (!(cin >> Number))
         {
+            if (cin.eof())
+                return 0.0;
+
             cin.clear();
             cin.ignore(numeric_limits<streamsize>::max(), '\n');
             cout << ErrorMessage;
@@ -110,11 +121,11 @@ public:
 
     static double ReadDoubleNumber(string Message, string ErrorMessage, double From, double To)
     {
-        double Number;
+        double Number = 0.0;
         do
         {
             cout << Message;
-            cin >> Number;
+            Number = ReadDoubleNumber(ErrorMessage + "\n");
 
             if (!IsNumberBetween(Number, From, To))
                 cout << ErrorMessage << endl;
@@ -137,18 +148,7 @@ public:
 
     static double ReadDoubleNumberBetween(string Message, string ErrorMessage, double From, double To)
     {
-        double Number;
-        do
-        {
-            cout << Message;
-            cin >> Number;
-
-            if (!IsNumberBetween(Number, From, To))
-                cout << ErrorMessage << endl;
-
-        } while (!IsNumberBetween(Number, From, To));
-
-        return Number;
+        return ReadDoubleNumber(Message, ErrorMessage, From, To);
     }
 
     static bool IsValidDate(clsDate Date, clsDate From, clsDate To)

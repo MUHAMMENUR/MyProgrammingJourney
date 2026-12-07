@@ -4,7 +4,9 @@
 #pragma once
 
 #include <iostream>
+#include <string>
 #include <vector>
+#include <cctype>
 
 using namespace std;
 
@@ -30,7 +32,7 @@ public:
         _Value = Value;
     }
 
-    string GetValue() {
+    string GetValue() const {
         return _Value;
     }
 
@@ -41,7 +43,9 @@ public:
 
     clsString(const clsString& other) : _Value(other._Value) {}
     clsString& operator=(const clsString& other) {
-        _Value = other._Value;
+        if (this != &other) {
+            _Value = other._Value;
+        }
         return *this;
     }
 #endif
@@ -49,20 +53,20 @@ public:
    
     static short Length(string S1)
     {
-        return S1.length();
-    };
+        return static_cast<short>(S1.length());
+    }
 
-    short Length()
+    short Length() const
     {
-        return _Value.length();
-    };
+        return static_cast<short>(_Value.length());
+    }
 
    static short CountWords(string S1)
     {
 
         string delim = " "; // delimiter  
         short Counter = 0;
-        short pos = 0;
+        size_t pos = 0;
         string sWord; // define a string variable  
 
         // use find() function to get the position of the delimiters  
@@ -87,22 +91,22 @@ public:
 
     }
 
-    short CountWords()
+    short CountWords() const
     {
         return CountWords(_Value);
-    };
+    }
 
     static string  UpperFirstLetterOfEachWord(string S1)
     {
 
         bool isFirstLetter = true;
 
-        for (short i = 0; i < S1.length(); i++)
+        for (size_t i = 0; i < S1.length(); i++)
         {
 
             if (S1[i] != ' ' && isFirstLetter)
             {
-                S1[i] = toupper(S1[i]);
+                S1[i] = static_cast<char>(toupper(static_cast<unsigned char>(S1[i])));
 
             }
 
@@ -124,12 +128,12 @@ public:
 
         bool isFirstLetter = true;
 
-        for (short i = 0; i < S1.length(); i++)
+        for (size_t i = 0; i < S1.length(); i++)
         {
 
             if (S1[i] != ' ' && isFirstLetter)
             {
-                S1[i] = tolower(S1[i]);
+                S1[i] = static_cast<char>(tolower(static_cast<unsigned char>(S1[i])));
 
             }
 
@@ -150,9 +154,9 @@ public:
     
    static string  UpperAllString(string S1)
     {
-        for (short i = 0; i < S1.length(); i++)
+        for (size_t i = 0; i < S1.length(); i++)
         {
-            S1[i] = toupper(S1[i]);
+            S1[i] = static_cast<char>(toupper(static_cast<unsigned char>(S1[i])));
         }
         return S1;
     }
@@ -164,9 +168,9 @@ public:
 
    static string  LowerAllString(string S1)
     {
-        for (short i = 0; i < S1.length(); i++)
+        for (size_t i = 0; i < S1.length(); i++)
         {
-            S1[i] = tolower(S1[i]);
+            S1[i] = static_cast<char>(tolower(static_cast<unsigned char>(S1[i])));
         }
         return S1;
     }
@@ -178,12 +182,13 @@ public:
 
    static char  InvertLetterCase(char char1)
     {
-        return isupper(char1) ? tolower(char1) : toupper(char1);
+        unsigned char uch = static_cast<unsigned char>(char1);
+        return isupper(uch) ? static_cast<char>(tolower(uch)) : static_cast<char>(toupper(uch));
     }
 
    static string  InvertAllLettersCase(string S1)
    {
-       for (short i = 0; i < S1.length(); i++)
+       for (size_t i = 0; i < S1.length(); i++)
        {
            S1[i] = InvertLetterCase(S1[i]);
        }
@@ -203,19 +208,20 @@ public:
 
        if (WhatToCount == enWhatToCount::All)
        {
-           return S1.length();
+           return static_cast<short>(S1.length());
        }
 
        short Counter = 0;
 
-       for (short i = 0; i < S1.length(); i++)
+       for (size_t i = 0; i < S1.length(); i++)
        {
+           unsigned char uch = static_cast<unsigned char>(S1[i]);
 
-           if (WhatToCount == enWhatToCount::CapitalLetters && isupper(S1[i]))
+           if (WhatToCount == enWhatToCount::CapitalLetters && isupper(uch))
                Counter++;
 
 
-           if (WhatToCount == enWhatToCount::SmallLetters && islower(S1[i]))
+           if (WhatToCount == enWhatToCount::SmallLetters && islower(uch))
                Counter++;
 
 
@@ -230,10 +236,10 @@ public:
 
        short Counter = 0;
 
-       for (short i = 0; i < S1.length(); i++)
+       for (size_t i = 0; i < S1.length(); i++)
        {
 
-           if (isupper(S1[i]))
+           if (isupper(static_cast<unsigned char>(S1[i])))
                Counter++;
 
        }
@@ -241,7 +247,7 @@ public:
        return Counter;
    }
 
-   short  CountCapitalLetters()
+   short  CountCapitalLetters() const
    {
        return CountCapitalLetters(_Value);
    }
@@ -251,10 +257,10 @@ public:
 
        short Counter = 0;
 
-       for (short i = 0; i < S1.length(); i++)
+       for (size_t i = 0; i < S1.length(); i++)
        {
 
-           if (islower(S1[i]))
+           if (islower(static_cast<unsigned char>(S1[i])))
                Counter++;
 
        }
@@ -262,7 +268,7 @@ public:
        return Counter;
    }
 
-   short  CountSmallLetters()
+   short  CountSmallLetters() const
    {
        return CountSmallLetters(_Value);
    }
@@ -272,7 +278,7 @@ public:
 
        short Counter = 0;
 
-       for (short i = 0; i < S1.length(); i++)
+       for (size_t i = 0; i < S1.length(); i++)
        {
 
            if (MatchCase)
@@ -282,7 +288,7 @@ public:
            }
            else
            {
-               if (tolower(S1[i]) == tolower(Letter))
+               if (tolower(static_cast<unsigned char>(S1[i])) == tolower(static_cast<unsigned char>(Letter)))
                    Counter++;
            }
 
@@ -291,14 +297,14 @@ public:
        return Counter;
    }
 
-   short  CountSpecificLetter( char Letter, bool MatchCase = true)
+   short  CountSpecificLetter( char Letter, bool MatchCase = true) const
   {
       return CountSpecificLetter(_Value,Letter, MatchCase);
   }
 
    static bool IsVowel(char Ch1)
   {
-      Ch1 = tolower(Ch1);
+      Ch1 = static_cast<char>(tolower(static_cast<unsigned char>(Ch1)));
 
       return ((Ch1 == 'a') || (Ch1 == 'e') || (Ch1 == 'i') || (Ch1 == 'o') || (Ch1 == 'u'));
 
@@ -309,7 +315,7 @@ public:
 
       short Counter = 0;
 
-      for (short i = 0; i < S1.length(); i++)
+      for (size_t i = 0; i < S1.length(); i++)
       {
 
           if (IsVowel(S1[i]))
@@ -320,7 +326,7 @@ public:
       return Counter;
   }
 
-   short  CountVowels()
+   short  CountVowels() const
   {
       return CountVowels(_Value);
   }
@@ -330,7 +336,16 @@ public:
 
       vector<string> vString;
 
-      short pos = 0;
+      if (Delim.empty())
+      {
+          if (!S1.empty())
+          {
+              vString.push_back(S1);
+          }
+          return vString;
+      }
+
+      size_t pos = 0;
       string sWord; // define a string variable  
 
       // use find() function to get the position of the delimiters  
@@ -354,7 +369,7 @@ public:
 
   }
 
-   vector<string> Split( string Delim)
+   vector<string> Split( string Delim) const
   {
       return Split(_Value, Delim);
   }
@@ -363,7 +378,7 @@ public:
   {
 
 
-      for (short i = 0; i < S1.length(); i++)
+      for (size_t i = 0; i < S1.length(); i++)
       {
           if (S1[i] != ' ')
           {
@@ -382,11 +397,11 @@ public:
   {
 
 
-      for (short i = S1.length() - 1; i >= 0; i--)
+      for (size_t i = S1.length(); i > 0; i--)
       {
-          if (S1[i] != ' ')
+          if (S1[i - 1] != ' ')
           {
-              return S1.substr(0, i + 1);
+              return S1.substr(0, i);
           }
       }
       return "";
@@ -410,6 +425,8 @@ public:
 
    static string JoinString(vector<string> vString, string Delim)
   {
+      if (vString.empty())
+          return "";
 
       string S1 = "";
 
@@ -425,6 +442,8 @@ public:
 
    static string JoinString(string arrString[], short Length, string Delim)
   {
+      if (Length <= 0)
+          return "";
 
       string S1 = "";
 
@@ -444,6 +463,9 @@ public:
       string S2 = "";
 
       vString = Split(S1, " ");
+
+      if (vString.empty())
+          return "";
 
       // declare iterator
       vector<string>::iterator iter = vString.end();
@@ -497,9 +519,9 @@ public:
       return JoinString(vString, " ");
   }
 
-   string ReplaceWord(string StringToReplace, string sRepalceTo)
+   string ReplaceWord(string StringToReplace, string sRepalceTo, bool MatchCase = true) const
  {
-     return ReplaceWord(_Value, StringToReplace, sRepalceTo);
+     return ReplaceWord(_Value, StringToReplace, sRepalceTo, MatchCase);
  }
 
    static string RemovePunctuations(string S1)
@@ -507,9 +529,9 @@ public:
 
      string S2 = "";
 
-     for (short i = 0; i < S1.length(); i++)
+     for (size_t i = 0; i < S1.length(); i++)
      {
-         if (!ispunct(S1[i]))
+         if (!ispunct(static_cast<unsigned char>(S1[i])))
          {
              S2 += S1[i];
          }

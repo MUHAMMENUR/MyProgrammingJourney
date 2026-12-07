@@ -12,11 +12,12 @@ class clsBankClient : public clsPerson
 {
 private:
 
-    enum enMode { EmptyMode = 0, UpdateMode = 1 };
+    enum enMode { EmptyMode = 0, UpdateMode = 1, AddNewMode = 2 };
     enMode _Mode;
     string _AccountNumber;
     string _PinCode;
     float _AccountBalance;
+    bool _MarkedForDelete = false;
 
     static clsBankClient _ConvertLinetoClientObject(string Line, string Seperator = "#//#")
     {
@@ -24,19 +25,19 @@ private:
         vClientData = clsString::Split(Line, Seperator);
 
         return clsBankClient(enMode::UpdateMode, vClientData[0], vClientData[1], vClientData[2],
-            vClientData[3], vClientData[4], vClientData[5], stod(vClientData[6]));
+            vClientData[3], vClientData[4], vClientData[5], stof(vClientData[6]));
     }
 
     static string _ConverClientObjectToLine(clsBankClient Client, string Seperator = "#//#")
     {
         string stClientRecord = "";
-        stClientRecord += Client.GetFirstName() + Seperator;
-        stClientRecord += Client.GetLastName() + Seperator;
-        stClientRecord += Client.GetEmail() + Seperator;
-        stClientRecord += Client.GetPhone() + Seperator;
+        stClientRecord += Client.FirstName + Seperator;
+        stClientRecord += Client.LastName + Seperator;
+        stClientRecord += Client.Email + Seperator;
+        stClientRecord += Client.Phone + Seperator;
         stClientRecord += Client.AccountNumber() + Seperator;
-        stClientRecord += Client.GetPinCode() + Seperator;
-        stClientRecord += to_string(Client.GetAccountBalance());
+        stClientRecord += Client.PinCode + Seperator;
+        stClientRecord += to_string(Client.AccountBalance);
 
         return stClientRecord;
     }
@@ -78,8 +79,11 @@ private:
         {
             for (clsBankClient C : vClients)
             {
-                DataLine = _ConverClientObjectToLine(C);
-                MyFile << DataLine << endl;
+                if (C.MarkedForDeleted() == false)
+                {
+                    DataLine = _ConverClientObjectToLine(C);
+                    MyFile << DataLine << endl;
+                }
             }
 
             MyFile.close();
@@ -101,6 +105,11 @@ private:
         }
 
         _SaveCleintsDataToFile(_vClients);
+    }
+
+    void _AddNew()
+    {
+        _AddDataLineToFile(_ConverClientObjectToLine(*this));
     }
 
     void _AddDataLineToFile(string stDataLine)
@@ -138,6 +147,11 @@ public:
         return (_Mode == enMode::EmptyMode);
     }
 
+    bool MarkedForDeleted()
+    {
+        return _MarkedForDelete;
+    }
+
     string AccountNumber()
     {
         return _AccountNumber;
@@ -163,15 +177,39 @@ public:
         return _AccountBalance;
     }
 
+#ifdef _MSC_VER
+    __declspec(property(get = GetPinCode, put = SetPinCode)) string PinCode;
+    __declspec(property(get = GetAccountBalance, put = SetAccountBalance)) float AccountBalance;
+#else
+    string& PinCode = _PinCode;
+    float& AccountBalance = _AccountBalance;
+
+    clsBankClient(const clsBankClient& other)
+        : clsPerson(other), _Mode(other._Mode), _AccountNumber(other._AccountNumber),
+          _PinCode(other._PinCode), _AccountBalance(other._AccountBalance),
+          _MarkedForDelete(other._MarkedForDelete) {}
+
+    clsBankClient& operator=(const clsBankClient& other)
+    {
+        clsPerson::operator=(other);
+        _Mode = other._Mode;
+        _AccountNumber = other._AccountNumber;
+        _PinCode = other._PinCode;
+        _AccountBalance = other._AccountBalance;
+        _MarkedForDelete = other._MarkedForDelete;
+        return *this;
+    }
+#endif
+
     void Print()
     {
         cout << "\nClient Card:";
         cout << "\n___________________";
-        cout << "\nFirstName   : " << GetFirstName();
-        cout << "\nLastName    : " << GetLastName();
+        cout << "\nFirstName   : " << FirstName;
+        cout << "\nLastName    : " << LastName;
         cout << "\nFull Name   : " << FullName();
-        cout << "\nEmail       : " << GetEmail();
-        cout << "\nPhone       : " << GetPhone();
+        cout << "\nEmail       : " << Email;
+        cout << "\nPhone       : " << Phone;
         cout << "\nAcc. Number : " << _AccountNumber;
         cout << "\nPassword    : " << _PinCode;
         cout << "\nBalance     : " << _AccountBalance;
@@ -219,7 +257,7 @@ public:
                     continue;
 
                 clsBankClient Client = _ConvertLinetoClientObject(Line);
-                if (Client.AccountNumber() == AccountNumber && Client.GetPinCode() == PinCode)
+                if (Client.AccountNumber() == AccountNumber && Client.PinCode == PinCode)
                 {
                     MyFile.close();
                     return Client;
@@ -231,7 +269,7 @@ public:
         return _GetEmptyClientObject();
     }
 
-    enum enSaveResults { svFaildEmptyObject = 0, svSucceeded = 1 };
+    enum enSaveResults { svFaildEmptyObject = 0, svSucceeded = 1, svFaildAccountNumberExists = 2 };
 
     enSaveResults Save()
     {
@@ -239,13 +277,31 @@ public:
         {
         case enMode::EmptyMode:
         {
-            return enSaveResults::svFaildEmptyObject;
+            if (IsEmpty())
+            {
+                return enSaveResults::svFaildEmptyObject;
+            }
+            break;
         }
 
         case enMode::UpdateMode:
         {
             _Update();
             return enSaveResults::svSucceeded;
+        }
+
+        case enMode::AddNewMode:
+        {
+            if (clsBankClient::IsClientExist(_AccountNumber))
+            {
+                return enSaveResults::svFaildAccountNumberExists;
+            }
+            else
+            {
+                _AddNew();
+                _Mode = enMode::UpdateMode;
+                return enSaveResults::svSucceeded;
+            }
         }
         }
 
@@ -256,6 +312,32 @@ public:
     {
         clsBankClient Client1 = clsBankClient::Find(AccountNumber);
         return (!Client1.IsEmpty());
+    }
+
+    bool Delete()
+    {
+        vector<clsBankClient> _vClients;
+        _vClients = _LoadClientsDataFromFile();
+
+        for (clsBankClient& C : _vClients)
+        {
+            if (C.AccountNumber() == _AccountNumber)
+            {
+                C._MarkedForDelete = true;
+                break;
+            }
+        }
+
+        _SaveCleintsDataToFile(_vClients);
+
+        *this = _GetEmptyClientObject();
+
+        return true;
+    }
+
+    static clsBankClient GetAddNewClientObject(string AccountNumber)
+    {
+        return clsBankClient(enMode::AddNewMode, "", "", "", "", AccountNumber, "", 0);
     }
 
 };

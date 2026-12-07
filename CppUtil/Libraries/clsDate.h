@@ -1,4 +1,6 @@
+#ifdef _MSC_VER
 #pragma warning(disable : 4996)
+#endif
 #pragma once
 
 #include <iostream>
@@ -285,24 +287,28 @@ public:
 
     static string DayShortName(short DayOfWeekOrder)
     {
+        if (DayOfWeekOrder < 0 || DayOfWeekOrder > 6)
+            return "";
+
         string arrDayNames[] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
         return arrDayNames[DayOfWeekOrder];
     }
 
     static string DayShortName(short Day, short Month, short Year)
     {
-        string arrDayNames[] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
-        return arrDayNames[DayOfWeekOrder(Day, Month, Year)];
+        return DayShortName(DayOfWeekOrder(Day, Month, Year));
     }
 
     string DayShortName() const
     {
-        string arrDayNames[] = { "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat" };
-        return arrDayNames[DayOfWeekOrder(_Day, _Month, _Year)];
+        return DayShortName(DayOfWeekOrder(_Day, _Month, _Year));
     }
 
     static string MonthShortName(short MonthNumber)
     {
+        if (MonthNumber < 1 || MonthNumber > 12)
+            return "";
+
         string Months[12] = {
             "Jan", "Feb", "Mar", "Apr", "May", "Jun",
             "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"
@@ -318,6 +324,9 @@ public:
 
     static void PrintMonthCalendar(short Month, short Year)
     {
+        if (Month < 1 || Month > 12)
+            return;
+
         int current = DayOfWeekOrder(1, Month, Year);
         int NumberOfDays = NumberOfDaysInAMonth(Month, Year);
 
@@ -395,7 +404,7 @@ public:
     static clsDate GetDateFromDayOrderInYear(short DateOrderInYear, short Year)
     {
         clsDate Date;
-        short RemainingDays = DateOrderInYear;
+        int RemainingDays = (DateOrderInYear < 1) ? 1 : DateOrderInYear;
         short MonthDays = 0;
 
         Date.Year = Year;
@@ -403,16 +412,22 @@ public:
 
         while (true)
         {
-            MonthDays = NumberOfDaysInAMonth(Date.Month, Year);
+            MonthDays = NumberOfDaysInAMonth(Date.Month, Date.Year);
 
             if (RemainingDays > MonthDays)
             {
                 RemainingDays -= MonthDays;
                 Date.Month++;
+
+                if (Date.Month > 12)
+                {
+                    Date.Month = 1;
+                    Date.Year++;
+                }
             }
             else
             {
-                Date.Day = RemainingDays;
+                Date.Day = static_cast<short>(RemainingDays);
                 break;
             }
         }
@@ -422,7 +437,13 @@ public:
 
     void AddDays(short Days)
     {
-        short RemainingDays = Days + DaysFromTheBeginingOfTheYear(_Day, _Month, _Year);
+        if (Days < 0)
+        {
+            DecreaseDateByXDays(static_cast<short>(-Days));
+            return;
+        }
+
+        int RemainingDays = Days + DaysFromTheBeginingOfTheYear(_Day, _Month, _Year);
         short MonthDays = 0;
 
         _Month = 1;
@@ -444,7 +465,7 @@ public:
             }
             else
             {
-                _Day = RemainingDays;
+                _Day = static_cast<short>(RemainingDays);
                 break;
             }
         }
@@ -533,6 +554,11 @@ public:
 
     static int GetDifferenceInDays(clsDate Date1, clsDate Date2, bool IncludeEndDay = false)
     {
+        if (IsDate1EqualDate2(Date1, Date2))
+        {
+            return IncludeEndDay ? 1 : 0;
+        }
+
         int Days = 0;
         short SwapFlagValue = 1;
 
@@ -556,9 +582,9 @@ public:
         return GetDifferenceInDays(*this, Date2, IncludeEndDay);
     }
 
-    static short CalculateMyAgeInDays(clsDate DateOfBirth)
+    static int CalculateMyAgeInDays(clsDate DateOfBirth)
     {
-        return static_cast<short>(GetDifferenceInDays(DateOfBirth, clsDate::GetSystemDate(), true));
+        return GetDifferenceInDays(DateOfBirth, clsDate::GetSystemDate(), true);
     }
 
     static clsDate IncreaseDateByOneWeek(clsDate& Date)
@@ -647,6 +673,9 @@ public:
     static clsDate IncreaseDateByOneYear(clsDate& Date)
     {
         Date.Year++;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -658,6 +687,9 @@ public:
     static clsDate IncreaseDateByXYears(short Years, clsDate& Date)
     {
         Date.Year += Years;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -669,6 +701,9 @@ public:
     static clsDate IncreaseDateByOneDecade(clsDate& Date)
     {
         Date.Year += 10;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -680,6 +715,9 @@ public:
     static clsDate IncreaseDateByXDecades(short Decade, clsDate& Date)
     {
         Date.Year += Decade * 10;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -691,6 +729,9 @@ public:
     static clsDate IncreaseDateByOneCentury(clsDate& Date)
     {
         Date.Year += 100;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -702,12 +743,15 @@ public:
     static clsDate IncreaseDateByOneMillennium(clsDate& Date)
     {
         Date.Year += 1000;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
-    clsDate IncreaseDateByOneMillennium()
+    void IncreaseDateByOneMillennium()
     {
-        return IncreaseDateByOneMillennium(*this);
+        IncreaseDateByOneMillennium(*this);
     }
 
     static clsDate DecreaseDateByOneDay(clsDate Date)
@@ -736,7 +780,7 @@ public:
 
     void DecreaseDateByOneDay()
     {
-        DecreaseDateByOneDay(*this);
+        *this = DecreaseDateByOneDay(*this);
     }
 
     static clsDate DecreaseDateByOneWeek(clsDate& Date)
@@ -825,6 +869,9 @@ public:
     static clsDate DecreaseDateByOneYear(clsDate& Date)
     {
         Date.Year--;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -836,6 +883,9 @@ public:
     static clsDate DecreaseDateByXYears(short Years, clsDate& Date)
     {
         Date.Year -= Years;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -847,6 +897,9 @@ public:
     static clsDate DecreaseDateByOneDecade(clsDate& Date)
     {
         Date.Year -= 10;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -858,6 +911,9 @@ public:
     static clsDate DecreaseDateByXDecades(short Decades, clsDate& Date)
     {
         Date.Year -= Decades * 10;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -869,6 +925,9 @@ public:
     static clsDate DecreaseDateByOneCentury(clsDate& Date)
     {
         Date.Year -= 100;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -880,6 +939,9 @@ public:
     static clsDate DecreaseDateByOneMillennium(clsDate& Date)
     {
         Date.Year -= 1000;
+        short NumberOfDaysInCurrentMonth = NumberOfDaysInAMonth(Date.Month, Date.Year);
+        if (Date.Day > NumberOfDaysInCurrentMonth)
+            Date.Day = NumberOfDaysInCurrentMonth;
         return Date;
     }
 
@@ -980,18 +1042,18 @@ public:
 
     static clsDate CalculateVacationReturnDate(clsDate DateFrom, short VacationDays)
     {
-        short WeekEndCounter = 0;
-
-        for (short i = 1; i <= VacationDays; i++)
+        while (VacationDays > 0)
         {
-            if (IsWeekEnd(DateFrom))
-                WeekEndCounter++;
+            if (IsBusinessDay(DateFrom))
+                VacationDays--;
 
             DateFrom = AddOneDay(DateFrom);
         }
 
-        for (short i = 1; i <= WeekEndCounter; i++)
+        while (IsWeekEnd(DateFrom))
+        {
             DateFrom = AddOneDay(DateFrom);
+        }
 
         return DateFrom;
     }
